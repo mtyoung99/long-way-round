@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#f3d9bf">
+<meta name="description" content="Build one long chain reaction through every room of a house. Dig, build and set up dominoes, seesaws, balloons, fans, candles and water, then watch the marble take the long way round.">
+<title>The Long Way Round</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<style>
+@font-face{font-family:Outfit;font-weight:400;src:url(fonts/outfit-400.woff2) format('woff2');font-display:swap}
+@font-face{font-family:Outfit;font-weight:500;src:url(fonts/outfit-500.woff2) format('woff2');font-display:swap}
+@font-face{font-family:Outfit;font-weight:600;src:url(fonts/outfit-600.woff2) format('woff2');font-display:swap}
+@font-face{font-family:Outfit;font-weight:700;src:url(fonts/outfit-700.woff2) format('woff2');font-display:swap}
+:root{--ink:#3b2a22;--soft:#7a6656;--paper:#fff8ee;--card:rgba(255,248,238,.94);--line:rgba(59,42,34,.12);--accent:#2f9f97;--warm:#e0763f;--gold:#e2a93b;--sh:0 6px 22px rgba(60,35,20,.18);--r:18px;--safe-b:env(safe-area-inset-bottom,0px);--safe-t:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:#f3d9bf;color:var(--ink);font:500 16px/1.3 Outfit,system-ui,sans-serif;user-select:none;-webkit-user-select:none;touch-action:none;overscroll-behavior:none}
+canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;padding:0}
+svg{display:block}
+.hide{display:none!important}
+/* round icon buttons */
+.ib{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;background:var(--card);box-shadow:var(--sh);flex:none;transition:transform .12s}
+.ib:active{transform:scale(.92)}
+.ib svg{width:24px;height:24px}
+.ib.on{background:var(--ink);color:var(--paper)}
+/* top bar in a room */
+#top{position:fixed;left:0;right:0;top:0;padding:calc(8px + var(--safe-t)) 10px 0;display:flex;gap:8px;align-items:flex-start;pointer-events:none;z-index:5}
+#top>*{pointer-events:auto}
+#title{flex:1;min-width:0;background:var(--card);box-shadow:var(--sh);border-radius:23px;padding:5px 12px 6px;display:flex;flex-direction:column;align-items:center;gap:1px}
+#title b{font-weight:700;font-size:1rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+#goal{display:flex;gap:6px;align-items:center;font-size:.8rem;color:var(--soft);white-space:nowrap}
+#goal img{width:20px;height:20px}
+#badges{display:flex;gap:4px}
+.bdg{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;background:rgba(59,42,34,.08);color:rgba(59,42,34,.3)}
+.bdg svg{width:14px;height:14px}
+.bdg.got{background:var(--gold);color:#fff}
+/* bottom: tools and play */
+#bottom{position:fixed;left:0;right:0;bottom:0;padding:0 10px calc(10px + var(--safe-b));display:flex;flex-direction:column;gap:8px;z-index:5;pointer-events:none}
+#bottom>*{pointer-events:auto}
+#tray{align-self:stretch;background:var(--card);box-shadow:var(--sh);border-radius:var(--r);padding:6px;display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;touch-action:pan-x}
+#tray::-webkit-scrollbar{display:none}
+.ti{flex:none;width:58px;border-radius:12px;display:flex;flex-direction:column;align-items:center;padding:3px 0 2px;font-size:.66rem;color:var(--soft);gap:0}
+.ti img{width:44px;height:44px;pointer-events:none}
+.ti svg{width:30px;height:30px;margin:7px}
+.ti.on{background:rgba(47,159,151,.16);color:var(--ink)}
+.ti span{white-space:nowrap;max-width:56px;overflow:hidden;text-overflow:ellipsis}
+.sep{flex:none;width:1px;background:var(--line);margin:6px 2px}
+#bar{display:flex;gap:8px;align-items:center}
+#tools{flex:1;display:flex;gap:4px;background:var(--card);box-shadow:var(--sh);border-radius:28px;padding:5px;min-width:0}
+.tb{flex:1;height:46px;border-radius:23px;display:grid;place-items:center;min-width:0}
+.tb svg{width:26px;height:26px}
+.tb.on{background:var(--ink);color:var(--paper)}
+#play{width:64px;height:64px;border-radius:50%;background:var(--accent);color:#fff;display:grid;place-items:center;box-shadow:0 8px 24px rgba(47,159,151,.45);flex:none;transition:transform .12s}
+#play svg{width:30px;height:30px}
+#play:active{transform:scale(.92)}
+#play.run{background:var(--warm);box-shadow:0 8px 24px rgba(224,118,63,.45)}
+#play.pulse{animation:pulse 1.4s ease-in-out infinite}
+@keyframes pulse{50%{transform:scale(1.1)}}
+#runBar{display:flex;gap:8px;align-items:center;justify-content:flex-end}
+/* the little menu over a selected part */
+#sel{position:fixed;z-index:6;display:flex;gap:4px;background:var(--card);box-shadow:var(--sh);border-radius:24px;padding:4px;transform:translate(-50%,-100%)}
+#sel button{width:40px;height:40px;border-radius:50%;display:grid;place-items:center}
+#sel button:active{background:rgba(59,42,34,.1)}
+#sel svg{width:22px;height:22px}
+#sel .del{color:#c0392b}
+/* the chain counter while running */
+#chainC{position:fixed;left:50%;top:calc(70px + var(--safe-t));transform:translateX(-50%);background:var(--card);box-shadow:var(--sh);border-radius:20px;padding:4px 14px;font-weight:700;display:flex;gap:6px;align-items:center;z-index:5;font-size:1.05rem}
+#chainC svg{width:18px;height:18px;color:var(--accent)}
+#chainC.bump{animation:bump .3s}
+@keyframes bump{40%{transform:translateX(-50%) scale(1.25)}}
+/* cards */
+.modal{position:fixed;inset:0;z-index:10;display:flex;align-items:flex-end;justify-content:center;background:rgba(40,25,15,.25);padding:10px 10px calc(10px + var(--safe-b))}
+.modal.center{align-items:center}
+.card{background:var(--paper);border-radius:24px;box-shadow:var(--sh);padding:16px;width:100%;max-width:420px;max-height:calc(100% - 20px);overflow:auto;animation:up .35s cubic-bezier(.2,.9,.3,1.2)}
+@keyframes up{from{transform:translateY(40px);opacity:0}}
+.card h2{margin:0 0 6px;font-size:1.35rem;font-weight:700;text-align:center}
+.card p{margin:6px 0;color:var(--soft);text-align:center}
+.row{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:12px}
+.btn{height:48px;padding:0 18px;border-radius:24px;background:rgba(59,42,34,.08);font-weight:600;display:inline-flex;align-items:center;gap:8px;justify-content:center}
+.btn svg{width:22px;height:22px}
+.btn.pri{background:var(--accent);color:#fff}
+.btn.big{height:56px;font-size:1.15rem;padding:0 26px}
+.wins{display:flex;gap:10px;justify-content:center;margin:10px 0 2px;flex-wrap:wrap}
+.win{width:84px;border-radius:16px;background:rgba(59,42,34,.06);display:flex;flex-direction:column;align-items:center;padding:8px 4px;gap:3px;font-size:.78rem;color:var(--soft);text-align:center}
+.win .ic{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:rgba(59,42,34,.1);color:rgba(59,42,34,.35)}
+.win .ic svg{width:22px;height:22px}
+.win .ic img{width:30px;height:30px}
+.win.got .ic{background:var(--gold);color:#fff;animation:pop .5s cubic-bezier(.2,.9,.3,1.6) both}
+.win.new .ic{box-shadow:0 0 0 4px rgba(226,169,59,.35)}
+.win b{color:var(--ink);font-size:.9rem}
+@keyframes pop{from{transform:scale(.3)}}
+/* home */
+#home{position:fixed;inset:0;z-index:4;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:calc(30px + var(--safe-t)) 16px calc(22px + var(--safe-b));pointer-events:none}
+#home>*{pointer-events:auto}
+#logo{text-align:center;color:#fff;text-shadow:0 3px 14px rgba(60,30,10,.45)}
+#logo h1{margin:0;font-size:2.4rem;line-height:1;font-weight:700;letter-spacing:-.5px}
+#logo div{font-size:1rem;opacity:.95;margin-top:6px}
+#homeBtns{display:flex;flex-direction:column;gap:10px;align-items:center;width:100%;max-width:340px}
+#homeBtns .row{margin:0;width:100%}
+#homeBtns .row .btn{flex:1;background:var(--card);box-shadow:var(--sh)}
+#homeBtns .btn.pri{background:var(--accent)}
+/* house map labels */
+#mapUI{position:fixed;inset:0;z-index:4;pointer-events:none}
+#mapUI .ib{position:absolute;pointer-events:auto}
+.lbl{position:absolute;transform:translate(-50%,-50%);background:var(--card);box-shadow:var(--sh);border-radius:16px;padding:4px 10px;text-align:center;pointer-events:none;font-weight:600;font-size:.85rem;white-space:nowrap}
+.lbl .bs{display:flex;gap:3px;justify-content:center;margin-top:2px}
+.lbl .bs i{width:9px;height:9px;border-radius:50%;background:rgba(59,42,34,.15)}
+.lbl .bs i.got{background:var(--gold)}
+.lbl.lock{opacity:.75}
+.lbl.lock svg{width:16px;height:16px;margin:auto}
+/* settings */
+.set{display:flex;align-items:center;justify-content:space-between;padding:10px 4px;border-bottom:1px solid var(--line);gap:10px}
+.set:last-child{border:0}
+.sw{width:50px;height:30px;border-radius:15px;background:rgba(59,42,34,.18);position:relative;flex:none;transition:background .2s}
+.sw:after{content:'';position:absolute;left:3px;top:3px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.25);transition:left .2s}
+.sw.on{background:var(--accent)}.sw.on:after{left:23px}
+input[type=range]{width:140px;accent-color:var(--accent)}
+.li{display:flex;justify-content:space-between;gap:8px;padding:8px 2px;border-bottom:1px solid var(--line);font-size:.9rem}
+.li small{color:var(--soft)}
+.li .r{text-align:right}
+textarea{width:100%;height:120px;border-radius:12px;border:1px solid var(--line);padding:8px;font:.8rem/1.3 ui-monospace,monospace;background:#fff;user-select:text;-webkit-user-select:text}
+#toast{position:fixed;left:50%;top:calc(76px + var(--safe-t));transform:translateX(-50%);background:var(--ink);color:var(--paper);padding:8px 14px;border-radius:18px;z-index:20;font-size:.9rem;max-width:calc(100% - 30px);text-align:center;transition:opacity .3s;pointer-events:none}
+#coach{position:fixed;left:10px;right:10px;z-index:6;display:flex;justify-content:center;pointer-events:none}
+#coach div{background:var(--ink);color:var(--paper);border-radius:16px;padding:8px 14px;box-shadow:var(--sh);font-size:.92rem;text-align:center;max-width:360px;pointer-events:auto;display:flex;gap:8px;align-items:center}
+#coach img{width:26px;height:26px;flex:none}
+#fade{position:fixed;inset:0;background:#f3d9bf;z-index:30;pointer-events:none;transition:opacity .6s}
+#tourUI{position:fixed;left:0;right:0;bottom:0;z-index:5;display:flex;justify-content:center;gap:10px;padding:0 0 calc(14px + var(--safe-b))}
+#tourCap{position:fixed;left:0;right:0;top:calc(18px + var(--safe-t));text-align:center;z-index:5;color:#fff;text-shadow:0 2px 10px rgba(50,25,10,.6);font-weight:700;font-size:1.3rem;transition:opacity .5s;pointer-events:none}
+#tourCap small{display:block;font-weight:500;font-size:.9rem;opacity:.9}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+
+<div id="home">
+  <div id="logo"><h1>The Long Way Round</h1><div>one marble, every room</div></div>
+  <div id="homeBtns">
+    <button class="btn pri big" id="hPlay" style="width:100%"></button>
+    <div class="row"><button class="btn" id="hHouse"></button><button class="btn" id="hShop"></button></div>
+    <div class="row"><button class="btn" id="hTour"></button><button class="btn" id="hSet" aria-label="Settings"></button><button class="btn" id="hRes" aria-label="Results"></button></div>
+  </div>
+</div>
+
+<div id="mapUI" class="hide"><button class="ib" id="mBack" style="left:10px;top:calc(10px + var(--safe-t))" aria-label="Back"></button><div id="lbls"></div></div>
+
+<div id="game" class="hide">
+  <div id="top">
+    <button class="ib" id="gHome" aria-label="House"></button>
+    <div id="title"><b id="tName"></b><div id="goal"></div></div>
+    <button class="ib" id="gUndo" aria-label="Undo"></button>
+  </div>
+  <div id="chainC" class="hide"></div>
+  <div id="coach" class="hide"></div>
+  <div id="bottom">
+    <div id="tray" class="hide"></div>
+    <div id="bar">
+      <div id="tools">
+        <button class="tb" data-tool="hand" aria-label="Move"></button>
+        <button class="tb" data-tool="dig" aria-label="Dig"></button>
+        <button class="tb" data-tool="block" aria-label="Build"></button>
+        <button class="tb" data-tool="part" aria-label="Parts"></button>
+      </div>
+      <button id="play" aria-label="Play"></button>
+    </div>
+  </div>
+  <div id="sel" class="hide"></div>
+</div>
+
+<div id="tourUI" class="hide"><button class="btn" id="tStop" style="background:var(--card);box-shadow:var(--sh)"></button></div>
+<div id="tourCap" class="hide"></div>
+
+<div class="modal hide" id="resM"><div class="card" id="resCard"></div></div>
+<div class="modal hide" id="setM"><div class="card" id="setCard"></div></div>
+<div class="modal hide" id="statM"><div class="card" id="statCard"></div></div>
+<div id="toast" class="hide"></div>
+<div id="fade"></div>
+
+<script src="js/vendor/planck.min.js"></script>
+<script type="module" src="js/app.js"></script>
+<script>if('serviceWorker' in navigator&&location.protocol==='https:'&&!/androidplatform|claudeusercontent|claude\.ai/.test(location.host))navigator.serviceWorker.register('sw.js').catch(()=>{});</script>
+</body>
+</html>

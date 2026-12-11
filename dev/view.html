@@ -1,0 +1,30 @@
+<!DOCTYPE html><html><head><meta name="viewport" content="width=device-width,initial-scale=1">
+<style>html,body{margin:0;height:100%;background:#000}canvas{width:100%;height:100%;display:block}</style></head>
+<body><canvas id="c"></canvas>
+<script src="../js/vendor/planck.min.js"></script>
+<script type="module">
+import { View } from '../js/render.js';
+import { makeHouse } from '../js/house.js';
+import { Sim } from '../js/sim.js';
+const v = new View(document.getElementById('c'));
+const house = makeHouse(); v.buildHouse(house);
+const q = new URLSearchParams(location.search);
+const k = +(q.get('room')||0);
+window.v=v;
+if (q.get('house')) { v.lookAt(14, 40, 150, true); v.cam.tpitch=v.cam.pitch=.15; }
+else v.fitRoom(k, {top:0,bottom:0}, true);
+const parts = JSON.parse(q.get('parts')||'[]');
+v.showSetup(k, parts);
+let sim=null, t=+(q.get('t')||0);
+if (t) { sim = new Sim(house.rooms[k], {parts}); const meta={slots:sim.slots.map(s=>({def:s.p.def,hook:s.b.__rest&&s.p.t==='pulley'?1:null})),ropes:sim.ropes.length,pulleys:0,parts:[]};
+  v.bindRun(k, {slots:[],ropes:0,pulleys:0,parts:[]});
+  while(sim.t<t){ sim.step(); }
+  const m={slots:sim.slots.map(s=>({def:s.p.def,hook:s.p.t==='pulley'?1:null})),ropes:sim.ropes.length,pulleys:sim.parts.filter(p=>p.t==='pulley').length,parts:sim.parts.map((p,i)=>({t:p.t,def:p.def,id:p.id,fx:p.fx,fi:p.fx?house.rooms[k].fixtures.indexOf(p.def):null,slot:sim.slots.findIndex(s=>s.p===p)}))};
+  for(const e of sim.ev) v.event(e);
+  v.frame(sim.snapshot(), m);
+}
+v.updateCamera(0,true);
+let last=performance.now();
+function loop(now){ const dt=Math.min(.05,(now-last)/1000); last=now; v.updateCamera(dt); v.render(dt); requestAnimationFrame(loop);} requestAnimationFrame(loop);
+window.ready=true;
+</script></body></html>
