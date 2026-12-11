@@ -53,7 +53,7 @@ const ROOMS = [
       E, E, E, E, E, E,
       '########o#####'],
     fixtures: [{ t: 'chimes', x: 8.5, y: 8.9, chore: true, hang: .9 }],
-    par: 3, grand: 4, wild: 'rubber' },
+    par: 3, grand: 5, wild: 'rubber' },
 
   { id: 'bath', name: 'Bathroom', es: 'el baño', ox: 14, oy: 36, chore: 'tub',
     tip: 'Put a tap over the tub. The marble opens it as it brushes past',
@@ -84,7 +84,7 @@ const ROOMS = [
       '#XXXX........#',
       '#####o########'],
     fixtures: [{ t: 'clock', x: 9.5, y: 14.2, chore: true, wall: true }],
-    par: 2, grand: 3, wild: 'fan' },
+    par: 2, grand: 5, wild: 'fan' },
 
 
   { id: 'study', name: 'Study', es: 'el estudio', ox: 0, oy: 18, chore: 'lamp',
@@ -110,7 +110,7 @@ const ROOMS = [
     decor: [{ m: 'plant', x: 1.5, y: 8 }],
     rows: [
       '##############',
-      E, E, E,
+      E, E, E, E,
       E,
       'i............#',
       '#SSSS........#',
@@ -123,7 +123,7 @@ const ROOMS = [
       '#........SSSS#',
       '#######o######'],
     fixtures: [{ t: 'triangle', x: 6.2, y: 14.9, chore: true, hang: 2.1 }],
-    par: 3, grand: 5, wild: 'pulley' },
+    par: 3, grand: 6, wild: 'pulley' },
 
   { id: 'living', name: 'Living room', es: 'la sala', ox: 14, oy: 0, chore: 'cat',
     tip: 'Wake the cat gently. A magnet pulls steel balls to it',

@@ -54,7 +54,8 @@ const saveAll = () => store.set('lwr-save-v1', SAVE);
 const saveRes = () => store.set('lwr-results-v1', [...RES.values()].sort((a, b) => b.at - a.at).slice(0, 500));
 const roomSave = def => SAVE.rooms[def.id] || (SAVE.rooms[def.id] = { cells: {}, parts: [], nid: 1, best: {}, runs: 0, secs: 0 });
 const done = def => !!(SAVE.rooms[def.id] && SAVE.rooms[def.id].best && SAVE.rooms[def.id].best.done);
-const isOpen = k => k === 0 || done(ROOMS[k - 1]);
+const DEV = /[?&]all\b/.test(location.search);
+const isOpen = k => DEV || k === 0 || done(ROOMS[k - 1]);
 const allDefs = () => SHED ? [...ROOMS, SHED] : ROOMS;
 const furthest = () => { let k = 0; while (k < ROOMS.length - 1 && done(ROOMS[k])) k++; return k; };
 
@@ -80,7 +81,7 @@ function cellsOf(def, S) { const c = def.cells.slice(); for (const k in S.cells)
 /* ---------- screens ---------- */
 let screen = 'home', G = null, PLAYER = null, TOUR = null;
 function show(s) {
-  screen = s;
+  screen = s; document.body.dataset.screen = s;
   $('home').classList.toggle('hide', s !== 'home');
   $('mapUI').classList.toggle('hide', s !== 'map');
   $('game').classList.toggle('hide', s !== 'game');
@@ -124,7 +125,7 @@ function placeLabels() {
 /* ---------- a room: building ---------- */
 function openRoom(k) {
   const def = allDefs()[k];
-  if (!def.sandbox && !isOpen(k)) { toast('Finish the room before it first'); return; }
+  if (!def.sandbox && !isOpen(k)) { toast(`Finish the ${ROOMS[k - 1].name.toLowerCase()} first`); return; }
   fade(() => {
     if (G && G.sim) stopRunQuiet();
     const S = roomSave(def);
@@ -133,8 +134,8 @@ function openRoom(k) {
     if (!G.partT) G.tool = 'block';
     view.setActive(k);
     refresh();
-    view.fitRoom(k, pads(), true);
     show('game'); drawTop(); drawTools(); drawTray();
+    view.fitRoom(k, pads(), true);
     coach();
   });
 }
@@ -643,10 +644,7 @@ function finishRoom(sim) {
   const { def, S } = G;
   if (def.sandbox) { showResult(sim, null); return; }
   const used = partsUsed(def, S), chain = sim.chain;
-  const joined = new Set(sim.parts.filter(p => p.joined).map(p => p.t));
-  let wild = joined.has(def.wild);
-  if (!wild && MAT_KEY[M.RUBBER] === def.wild) wild = sim.ev.some(e => e.k === 'hit' && (e.a === 'rubber' || e.b === 'rubber'));
-  if (!wild && def.wild === 'steel') wild = sim.parts.some(p => p.joined && p.t === 'ball' && p.def.v === 'steel');
+  const wild = sim.wild(def.wild);
   const now = { done: true, thrifty: used <= def.par, grand: chain >= def.grand, wild };
   const was = Object.assign({}, S.best || {});
   S.best = { done: true, thrifty: was.thrifty || now.thrifty, grand: was.grand || now.grand, wild: was.wild || now.wild };

@@ -11,6 +11,7 @@ export function setup(def) {
   const api = {
     S,
     b(x, y, k = 'S') { S.cells[y * def.W + x] = MC[k]; return api; },
+    row(xs, y) { for (const x of xs) api.p({ t: 'domino', x, y }); return api; },
     line(x0, y0, x1, y1, k) { const n = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0)); for (let i = 0; i <= n; i++) api.b(Math.round(x0 + (x1 - x0) * i / n), Math.round(y0 + (y1 - y0) * i / n), k); return api; },
     p(o, drop = true) {
       const cells = def.cells.slice(); for (const k in S.cells) cells[+k] = S.cells[k];
@@ -28,8 +29,7 @@ export function run(def, S, verbose, maxT) {
   const s = new Sim(def, S, { maxT });
   while (!s.done) s.step();
   const used = S.parts.length + Object.entries(S.cells).filter(([k, c]) => c && c !== def.cells[+k]).length;
-  const joined = new Set(s.parts.filter(p => p.joined).map(p => p.t));
-  const wild = joined.has(def.wild) || (def.wild === 'rubber' && s.ev.some(e => e.k === 'hit' && (e.a === 'rubber' || e.b === 'rubber')));
+  const wild = s.wild(def.wild);
   const r = { success: s.success, chore: s.chore, chain: s.chain, used, thrifty: used <= def.par, grand: s.chain >= def.grand, wild, t: +s.t.toFixed(1) };
   if (verbose) console.log(s.ev.filter(e => e.k !== 'hit').map(e => `${e.k}${e.part ? '(' + e.part + ')' : ''}@${e.t.toFixed(2)}[${e.x.toFixed(1)},${e.y.toFixed(1)}]`).join(' '));
   return r;

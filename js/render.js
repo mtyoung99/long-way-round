@@ -257,7 +257,10 @@ export class View {
   // look at a room: fit it to the screen (leaving room for the bars)
   fitRoom(k, pad = { top: 60, bottom: 90 }, now = false) {
     const def = this.rooms[k].def;
-    this.lookAt(def.ox + def.W / 2 - .25, def.oy + def.H / 2 + (pad.bottom - pad.top) / this.h * def.H * .5, this.fitDist(def.W + 1.6, def.H + 1, pad), now); this.cam.tyaw = .07; this.cam.tpitch = .06;
+    const d = this.fitDist(def.W + 1.6, def.H + 1, pad);
+    // centre the room in the space between the top bar and the tray, in world units at the wall
+    const perPx = 2 * d * Math.tan(this.camera.fov * Math.PI / 360) / this.h;
+    this.lookAt(def.ox + def.W / 2 - .25, def.oy + def.H / 2 - (pad.bottom - pad.top) / 2 * perPx, d, now); this.cam.tyaw = .07; this.cam.tpitch = .06;
   }
   fitDist(w, h, pad = { top: 0, bottom: 0 }) {
     const vf = this.camera.fov * Math.PI / 180, aspect = this.w / this.h;

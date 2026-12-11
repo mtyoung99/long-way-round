@@ -18,6 +18,7 @@ const CH = {
 /* Turn a room description into what the physics needs. */
 export function build(def) {
   const H = def.rows.length, W = def.rows[0].length;
+  if (!def.sandbox && (H !== 18 || W !== 14)) throw new Error(def.id + ' is ' + W + 'x' + H + ', not 14x18');
   const cells = new Uint8Array(W * H);
   let inC = null, outC = null;
   def.rows.forEach((row, r) => {

@@ -439,6 +439,7 @@ export class Sim {
     // queued contact consequences
     const pend = this.pending; this.pending = [];
     for (const [k, a, other] of pend) {
+      if (!other || other.m_destroyed || a.alive === false) continue;
       if (k === 'nudge') this.nudge(a, other);
       else if (k === 'fx') this.fxTouch(a, other);
       else if (k === 'spring') this.spring(a, other);
@@ -448,9 +449,16 @@ export class Sim {
     this.hits.length = 0;
     this.dormancy();
     // chain: a part joins when it starts moving
+    const moved = b => {
+      if (b.getType() !== 'dynamic') return false;
+      if (!b.__rest) return b.getLinearVelocity().lengthSquared() > .03 || Math.abs(b.getAngularVelocity()) > .5;
+      const q = b.getPosition(), r = b.__rest;
+      return Math.hypot(q.x - r[0], q.y - r[1]) > .2 || Math.abs(b.getAngle() - r[2]) > .3;
+    };
     for (const p of this.parts) {
       if (p.joined || !p.alive || p.fx || !p.live) continue;
-      if (p.bodies.some(b => b.getType() === 'dynamic' && (b.getLinearVelocity().lengthSquared() > .03 || Math.abs(b.getAngularVelocity()) > .5))) this.join(p);
+      // it has to really go somewhere: settling or a nudge from waking up doesn't count
+      if ((p.t === 'pulley' ? p.sides.map(q => q.body) : p.bodies).some(moved)) this.join(p);
     }
     // ropes slung over pulleys join with their hooks
     this.water();
@@ -512,6 +520,13 @@ export class Sim {
     if (p.hung) this.setLive(p.hung, why);
     if (p.t === 'pulley') for (const s of p.sides) if (s.body.__p && s.body.__p !== p) this.setLive(s.body.__p, why);
   }
+  /* the room's wild card: did that kind of part play a real part in the run? */
+  wild(kind) {
+    if (kind === 'rubber') return this.ev.some(e => e.k === 'hit' && (e.a === 'rubber' || e.b === 'rubber'));
+    if (kind === 'steel') return this.parts.some(p => p.joined && p.t === 'ball' && p.def && p.def.v === 'steel');
+    if (kind === 'rope') return this.ropes.some(r => !r.alive || (r.A.p && r.A.p.joined) || (r.B.p && r.B.p.joined));
+    return this.parts.some(p => p.joined && p.t === kind);
+  }
   finish() { if (this.done) return; this.done = true; this.emit('end', 0, 0, { success: this.success }); }
 
   join(p, why) {
@@ -560,6 +575,8 @@ export class Sim {
   hit(fa, fb, n) {
     const ua = fa.getUserData() || {}, ub = fb.getUserData() || {};
     const ba = fa.getBody(), bb = fb.getBody();
+    // something may have burnt, popped or crumbled earlier in this step
+    if (!ba || !bb || ba.m_destroyed || bb.m_destroyed) return;
     const va = ba.getLinearVelocity().length(), vb = bb.getLinearVelocity().length();
     // chores that ring when struck
     for (const [u, other] of [[ua, bb], [ub, ba]]) {
@@ -589,7 +606,7 @@ export class Sim {
       if (this.gate && this.gate.fix) {
         this.ground.destroyFixture(this.gate.fix); this.gate.fix = null; this.gate.open = true;
         this.emit('gate', this.gate.x, this.gate.y);
-        this.wakeNear(this.gate.x, this.gate.y, 1.5);
+        this.wakeNear(this.gate.x, this.gate.y, .7);
       }
     }
   }
