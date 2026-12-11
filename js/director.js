@@ -35,7 +35,7 @@ export class Director {
     const seen = new Set(); this.keys = this.keys.filter(k => { const key = k.s + ':' + Math.round(k.t * 2); if (seen.has(key)) return false; seen.add(key); return true; });
     const W = def.W, H = def.H;
     this.dMax = view.fitDist(W + 1, H + 1, { top: 40, bottom: 80 });
-    this.dMin = view.fitDist(7, 9, { top: 40, bottom: 80 });
+    this.dMin = view.fitDist(9.5, 12, { top: 40, bottom: 80 });
   }
   at(A, t) { const i = Math.max(0, Math.min(this.n - 1, t * 60)), a = Math.floor(i), b = Math.min(this.n - 1, a + 1), u = i - a; return A[a] * (1 - u) + A[b] * u; }
   rate(t) {

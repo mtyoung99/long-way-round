@@ -1,0 +1,7 @@
+<resources>
+    <string name="app_name">Long Way Round</string>
+    <string name="play">Play</string>
+    <string name="play_long">Next room</string>
+    <string name="house">House</string>
+    <string name="workshop">Workshop</string>
+</resources>

@@ -785,12 +785,12 @@ function tourTick(dt) {
   if (T.phase === 'garden') {
     const u = Math.min(1, T.t / 1.6), P = T.path;
     const q = { x: P[0].x + (P[1].x - P[0].x) * u, y: P[0].y + (P[1].y - P[0].y) * u + Math.sin(u * Math.PI) * 3 };
-    T.ball.position.set(q.x, q.y, 0); view.lookAt(q.x + 2, q.y + 1, 14);
+    T.ball.position.set(q.x, q.y, 0); view.lookAt(q.x + 3, q.y + 2, 22); view.cam.tpitch = .16;
     if (u >= 1 && !T.splashed) { T.splashed = true; view.scene.remove(T.ball); view.fx.burst(q.x, q.y + .3, 0x8fd0f5, 30, 4, 1); view.fx.ring(q.x, q.y + .2, 0xffffff, 3); SND.splash(); buzz([30, 50, 30]); T.phase = 'outro'; T.t = 0; }
     return;
   }
   if (T.phase === 'outro') {
-    if (T.t > .8) { const d = view.fitDist(40, 90, { top: 110, bottom: 110 }); view.lookAt(10, 38, d); view.cam.tpitch = .1; view.cam.tyaw = .3 + Math.sin(T.t * .2) * .1; }
+    if (T.t > .8) { const d = view.fitDist(40, 84, { top: 90, bottom: 60 }); view.lookAt(14, 33, d); view.cam.tpitch = .1; view.cam.tyaw = .3 + Math.sin(T.t * .2) * .1; }
     if (T.t > 1.2 && !T.capped) { T.capped = true; SND.win(); caption('The Long Way Round', `${T.list.length} ${T.list.length === 1 ? 'room' : 'rooms'} · a chain of ${T.chain} · ${dur(T.total)}`); clearTimeout(caption.t); }
   }
 }
@@ -804,7 +804,7 @@ function startTourRoom(i) {
 }
 function afterTourRoom() {
   const T = TOUR, k = T.list[T.i], def = ROOMS[k], rec = RECS.get(k);
-  T.chain += rec.ev.filter(e => e.k === 'join').length;
+  T.chain += rec.ev.filter(e => e.k === 'join' && e.part !== 'marble').length;
   view.L = null; PLAYER = null;
   const out = rec.ev.find(e => e.k === 'out') || { x: def.out.x, y: def.out.y };
   const from = { x: def.ox + out.x, y: def.oy + out.y };
@@ -964,5 +964,5 @@ window.__back = () => {
   return false;
 };
 window.__pause = () => save();
-window.__lwr = { get G() { return G; }, view, ROOMS, SAVE, openRoom, startRun, rewind, startTour, RECS, place, I };
+window.__lwr = { get G() { return G; }, get T() { return TOUR; }, view, ROOMS, SAVE, openRoom, startRun, rewind, startTour, RECS, place, I };
 start();

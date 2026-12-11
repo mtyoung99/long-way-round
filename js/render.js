@@ -499,6 +499,27 @@ function exterior(house) {
     const p = new THREE.Mesh(new THREE.CircleGeometry(house.pond.r, 32), mat('water')); p.rotation.x = -Math.PI / 2; p.scale.y = .5; p.position.set(house.pond.x, -.35, .5); g.add(p);
     const bed = new THREE.Mesh(new THREE.CircleGeometry(house.pond.r + .4, 32), new THREE.MeshStandardMaterial({ color: 0x5d7f66 })); bed.rotation.x = -Math.PI / 2; bed.scale.y = .5; bed.position.set(house.pond.x, -.6, .5); g.add(bed);
   }
+  // the meadow beyond the garden, fading into the evening haze
+  // unlit, so its far edge can melt exactly into the colour of the sky at the horizon
+  const mg = new THREE.RingGeometry(.1, 900, 64, 40), pos = mg.attributes.position, cols = [];
+  const near = new THREE.Color(0x7aa652), far = new THREE.Color(0xe9d6b4), cc = new THREE.Color();
+  for (let i = 0; i < pos.count; i++) {
+    const r = Math.hypot(pos.getX(i), pos.getY(i)), t = Math.min(1, Math.max(0, (r - 40) / 170));
+    cc.copy(near).lerp(far, t * t * (3 - 2 * t)); cols.push(cc.r, cc.g, cc.b);
+  }
+  mg.setAttribute('color', new THREE.Float32BufferAttribute(cols, 3));
+  const meadow = new THREE.Mesh(mg, new THREE.MeshBasicMaterial({ vertexColors: true, fog: false }));
+  meadow.rotation.x = -Math.PI / 2; meadow.position.set(W / 2, -.06, -10); g.add(meadow);
+  // a few far-off trees and hedges, so the house sits in a landscape
+  const leaf = new THREE.MeshStandardMaterial({ color: 0x6a9a4c, roughness: .95 }), bark = new THREE.MeshStandardMaterial({ color: 0x7a5236 });
+  for (let i = 0; i < 18; i++) {
+    const x = -70 + hash(i, 1, 9) * 170, z = -22 - hash(i, 2, 9) * 60, s = 3 + hash(i, 3, 9) * 4;
+    if (x > -12 && x < W + 26 && z > -30) continue;
+    const t = new THREE.Group();
+    const tr = new THREE.Mesh(new THREE.BoxGeometry(s * .2, s, s * .2), bark); tr.position.y = s / 2; t.add(tr);
+    const c = new THREE.Mesh(new THREE.BoxGeometry(s, s * .8, s), leaf); c.position.y = s * 1.15; t.add(c);
+    t.position.set(x, 0, z); g.add(t);
+  }
   // a tree
   const tree = new THREE.Group();
   const trunk = new THREE.Mesh(new THREE.BoxGeometry(1, 9, 1), new THREE.MeshStandardMaterial({ color: 0x7a5236 })); trunk.position.y = 4.5; tree.add(trunk);

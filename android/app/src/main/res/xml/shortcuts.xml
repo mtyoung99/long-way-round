@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut android:shortcutId="play" android:enabled="true" android:icon="@drawable/sc_play"
+        android:shortcutShortLabel="@string/play" android:shortcutLongLabel="@string/play_long">
+        <intent android:action="android.intent.action.VIEW" android:data="longwayround://play"
+            android:targetPackage="io.github.mtyoung99.longwayround"
+            android:targetClass="io.github.mtyoung99.longwayround.MainActivity" />
+    </shortcut>
+    <shortcut android:shortcutId="house" android:enabled="true" android:icon="@drawable/sc_house"
+        android:shortcutShortLabel="@string/house" android:shortcutLongLabel="@string/house">
+        <intent android:action="android.intent.action.VIEW" android:data="longwayround://house"
+            android:targetPackage="io.github.mtyoung99.longwayround"
+            android:targetClass="io.github.mtyoung99.longwayround.MainActivity" />
+    </shortcut>
+    <shortcut android:shortcutId="workshop" android:enabled="true" android:icon="@drawable/sc_workshop"
+        android:shortcutShortLabel="@string/workshop" android:shortcutLongLabel="@string/workshop">
+        <intent android:action="android.intent.action.VIEW" android:data="longwayround://workshop"
+            android:targetPackage="io.github.mtyoung99.longwayround"
+            android:targetClass="io.github.mtyoung99.longwayround.MainActivity" />
+    </shortcut>
+</shortcuts>
