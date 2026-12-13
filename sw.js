@@ -2,7 +2,7 @@
 // on the first open; the time stamp skips GitHub's 10-minute server copy) and fall back to the saved copy offline.
 // Other files are served from the saved copy and refreshed in the background.
 // Bump CACHE with every update.
-const CACHE = 'lwr-v1';
+const CACHE = 'lwr-v2';
 const SHELL = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png',
   'js/vendor/planck.min.js', 'js/vendor/three.min.js', 'js/settings.js', 'js/sim.js', 'js/rooms.js', 'js/house.js', 'js/vox.js',
   'js/parts3d.js', 'js/render.js', 'js/icons.js', 'js/director.js', 'js/sound.js', 'js/app.js',
