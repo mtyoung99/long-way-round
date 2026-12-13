@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<!-- Renders the app icon: node tools/icons.js (screenshots this page at 1024px) -->
+<html><head><meta charset="utf-8"><style>html,body{margin:0;background:#000}canvas{display:block}</style></head>
+<body><script src="../js/vendor/planck.min.js"></script>
+<script type="module">
+import * as THREE from '../js/vendor/three.min.js';
+import { Geo, col, hash } from '../js/vox.js';
+import { mat } from '../js/parts3d.js';
+const q = new URLSearchParams(location.search), S = +(q.get('s') || 1024), safe = q.get('safe') === '1';
+const r = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true }); r.setSize(S, S); r.setPixelRatio(1);
+r.toneMapping = THREE.ACESFilmicToneMapping; r.outputColorSpace = THREE.SRGBColorSpace; r.shadowMap.enabled = true;
+document.body.appendChild(r.domElement);
+const sc = new THREE.Scene();
+{ const c = document.createElement('canvas'); c.width = 4; c.height = 256; const x = c.getContext('2d'); const g = x.createLinearGradient(0, 0, 0, 256);
+  g.addColorStop(0, '#8fc0e6'); g.addColorStop(.62, '#f6d6b4'); g.addColorStop(1, '#f2b27c'); x.fillStyle = g; x.fillRect(0, 0, 4, 256);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; sc.background = t; }
+sc.add(new THREE.HemisphereLight(0xfff1dc, 0x8a6a5a, 1.5));
+const sun = new THREE.DirectionalLight(0xffe2b8, 2.2); sun.position.set(7, 12, 30); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048);
+Object.assign(sun.shadow.camera, { left: -12, right: 12, top: 12, bottom: -12 }); sc.add(sun);
+const G = new Geo();
+const cream = k => k === 'f' ? col(0xf1e3c6) : col(0xd9c4a0);
+// a cut-away house: two rooms over two, with a gable roof and a chimney
+const X0 = -4, X1 = 4, Y0 = -5, Y1 = 3;
+G.box(X0 - .5, Y0 - .5, -1.6, X1 + .5, Y0, .6, cream);               // floor
+G.box(X0 - .5, Y0, -1.6, X0, Y1, .6, cream); G.box(X1, Y0, -1.6, X1 + .5, Y1, .6, cream); // sides
+G.box(X0 - .5, -1.2, -1.6, X1 + .5, -.8, .6, cream);                   // middle floor
+G.box(-.2, Y0, -1.6, .2, Y1, .6, cream);                               // middle wall
+G.box(X0 - .5, Y1, -1.6, X1 + .5, Y1 + .4, .6, cream);
+// back walls, warm and slightly different per room
+const back = [[X0, -.8, -.2, Y1, 0xe7cfa6], [.2, -.8, X1, Y1, 0xcfe0d6], [X0, Y0, -.2, -1.2, 0xe2c7c9], [.2, Y0, X1, -1.2, 0xf0ddb0]];
+for (const [a, b, c2, d, cc] of back) for (let x = a; x < c2 - .01; x += .5) for (let y = b; y < d - .01; y += .5) G.box(x, y, -1.6, Math.min(c2, x + .5), Math.min(d, y + .5), -1.4, col(cc, (hash(x * 2, y * 2) - .5) * .06));
+// roof
+for (let rr = 0; rr < 6; rr++) { const a = X0 - 1 + rr * .9, b = X1 + 1 - rr * .9, y = Y1 + .4 + rr * .7; for (let x = a; x < b - .01; x += .7) G.box(x, y, -1.8, Math.min(b, x + .7), y + .7, .9, k => k === 't' ? col(0xc8694a, (hash(x * 9, rr) - .5) * .1) : k === 'f' ? col(0xb5583c, (hash(x * 9, rr, 3) - .5) * .12) : col(0x8e412c)); }
+G.box(2, Y1 + 1.6, -1.2, 3, Y1 + 4.6, .5, k => k === 't' ? col(0x9a4a35) : col(0xa85a3e));
+// ramps inside: the way the marble goes
+const stone = k => k === 't' ? col(0xcfc6b6) : col(0xb4ab9c);
+G.box(-3.6, 1, -1.4, -1, 1.35, .4, stone);
+G.box(.6, -.2, -1.4, 3.6, .15, .4, stone);
+G.box(-3.6, -3.2, -1.4, -.8, -2.85, .4, stone);
+const m = new THREE.Mesh(G.build(), mat('vc')); m.castShadow = m.receiveShadow = true; sc.add(m);
+// dominoes on the bottom right
+for (let i = 0; i < 4; i++) { const d = new THREE.Mesh(new THREE.BoxGeometry(.18, 1.1, .6), mat('ivory')); d.position.set(1.2 + i * .7, Y0 + .55, -.4); d.rotation.z = i === 0 ? -.5 : 0; d.castShadow = true; sc.add(d); }
+// the marble, big and glassy, with its trail looping the long way round
+const marble = new THREE.Mesh(new THREE.SphereGeometry(.85, 48, 32), mat('marble')); marble.position.set(-1.9, 2.2, 0); marble.castShadow = true; sc.add(marble);
+const dot = new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: .9 });
+const path = new THREE.CatmullRomCurve3([[2.5, 8.6], [2.5, 6], [0, 4.6], [-2.4, 3.2]].map(([x, y]) => new THREE.Vector3(x, y, .9)));
+for (let i = 0; i <= 9; i++) { const p = path.getPoint(i / 9); const s = new THREE.Mesh(new THREE.SphereGeometry(.13 + i * .012, 12, 8), dot); s.position.copy(p); sc.add(s); }
+const cam = new THREE.PerspectiveCamera(30, 1, .5, 200);
+const dist = safe ? 37 : 28, ly = 1.3;
+cam.position.set(Math.sin(.16) * dist - .3, ly + Math.sin(.08) * dist, Math.cos(.16) * dist); cam.lookAt(-.3, ly, 0);
+const warm = new THREE.PointLight(0xffd9a0, 10, 12, 1.6); warm.position.set(0, -1, 3); sc.add(warm);
+r.render(sc, cam);
+window.done = true;
+</script></body></html>

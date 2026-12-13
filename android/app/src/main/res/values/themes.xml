@@ -1,5 +1,5 @@
 <resources>
-    <color name="ic_bg">#2F9F97</color>
+    <color name="ic_bg">#F6D6B4</color>
     <color name="sand">#F6D9B8</color>
     <style name="Theme.LongWay" parent="android:Theme.Material.Light.NoActionBar">
         <item name="android:windowBackground">@color/sand</item>
