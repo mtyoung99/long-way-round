@@ -82,6 +82,7 @@ function cellsOf(def, S) { const c = def.cells.slice(); for (const k in S.cells)
 let screen = 'home', G = null, PLAYER = null, TOUR = null;
 function show(s) {
   screen = s; document.body.dataset.screen = s;
+  BACKDROP.hold(s === 'game'); // the liquid holds still inside a room, where the 3D view needs the phone's attention
   $('home').classList.toggle('hide', s !== 'home');
   $('mapUI').classList.toggle('hide', s !== 'map');
   $('game').classList.toggle('hide', s !== 'game');
@@ -848,12 +849,24 @@ function coach() {
 function toast(t, ms = 1800) { const el = $('toast'); el.textContent = t; el.classList.remove('hide'); el.style.opacity = 1; clearTimeout(toast.t); toast.t = setTimeout(() => { el.style.opacity = 0; setTimeout(() => el.classList.add('hide'), 300); }, ms); }
 
 /* ---------- settings ---------- */
+// background: the same set as Solitaire's tables, shown in place of the sky
+function applyBg() {
+  const edge = BACKDROP.set(OPT.bg, OPT.bgmove, false);
+  view.setBackdrop(edge);
+  const c = edge || '#f3d9bf', m = document.querySelector('meta[name=theme-color]'); if (m) m.content = c; BACKDROP.bars(c);
+}
+applyBg();
+function drawBg() {
+  BACKDROP.picker($('bgSet'), { value: OPT.bg, move: OPT.bgmove, night: false, orig: { name: 'Sky', bg: 'linear-gradient(#9fc6e6,#f3d9bf 55%,#f6c79c)' }, accent: 'var(--accent)',
+    onChange: (v, mv) => { OPT.bg = v; OPT.bgmove = mv; saveOPT(); applyBg(); drawBg(); SND.init(); SND.tick(); } });
+}
 function openSettings() {
   const c = $('setCard');
   const sw = (k, label) => `<div class="set"><span>${label}</span><button class="sw ${OPT[k] ? 'on' : ''}" data-k="${k}" aria-label="${label}"></button></div>`;
-  c.innerHTML = `<h2>Settings</h2>${sw('sfx', 'Sounds')}${sw('music', 'Music')}<div class="set"><span>Volume</span><input type="range" min="0" max="1" step=".05" value="${OPT.vol}" id="vol"></div>${sw('vib', 'Vibration')}${sw('names', 'Part names')}<div class="row"><button class="btn pri" id="setOk">${I.check}Done</button></div>`;
+  c.innerHTML = `<h2>Settings</h2>${sw('sfx', 'Sounds')}${sw('music', 'Music')}<div class="set"><span>Volume</span><input type="range" min="0" max="1" step=".05" value="${OPT.vol}" id="vol"></div>${sw('vib', 'Vibration')}${sw('names', 'Part names')}<div class="set" style="border-bottom:0"><span>Background</span></div><div id="bgSet" style="padding:0 4px 8px"></div><div class="row"><button class="btn pri" id="setOk">${I.check}Done</button></div>`;
   c.querySelectorAll('.sw').forEach(b => b.addEventListener('click', () => { OPT[b.dataset.k] = !OPT[b.dataset.k]; b.classList.toggle('on', OPT[b.dataset.k]); saveOPT(); SND.init(); SND.apply(); SND.tick(); }));
   $('vol').addEventListener('input', e => { OPT.vol = +e.target.value; saveOPT(); SND.init(); SND.apply(); });
+  drawBg();
   $('setOk').addEventListener('click', () => { SND.ui(); $('setM').classList.add('hide'); });
   $('setM').classList.remove('hide');
 }
