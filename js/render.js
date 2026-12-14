@@ -10,13 +10,13 @@ const UP = new THREE.Vector3(0, 1, 0);
 export class View {
   constructor(canvas) {
     this.canvas = canvas;
-    const r = this.renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
+    const r = this.renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
     r.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
     r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFSoftShadowMap;
     r.toneMapping = THREE.ACESFilmicToneMapping; r.toneMappingExposure = 1.05;
     r.outputColorSpace = THREE.SRGBColorSpace;
     const s = this.scene = new THREE.Scene();
-    s.background = skyTexture();
+    this.sky = s.background = skyTexture();
     s.fog = new THREE.Fog(0xf3dcc0, 80, 190);
     this.camera = new THREE.PerspectiveCamera(28, 1, .5, 400);
     // light: a warm evening sun through the open front of the house, and a soft sky fill
@@ -32,6 +32,13 @@ export class View {
     this.fx = new FX(s);
     this.cam = { x: 0, y: 0, d: 40, tx: 0, ty: 0, td: 40, yaw: .1, pitch: .07, tyaw: .1, tpitch: .07, roll: 0 };
     this.size(); this.time = 0;
+  }
+  /* A chosen background (Settings > Background) shows through where the sky was: the scene clears to
+     see-through and far-off ground fades into the background's colour. edge = '#rrggbb', or '' for the sky. */
+  setBackdrop(edge) {
+    const s = this.scene;
+    if (edge) { s.background = null; s.fog.color.set(edge); this.renderer.setClearColor(0x000000, 0); }
+    else { s.background = this.sky; s.fog.color.set(0xf3dcc0); }
   }
   size() {
     const w = this.canvas.clientWidth || innerWidth, h = this.canvas.clientHeight || innerHeight;

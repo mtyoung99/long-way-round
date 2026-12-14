@@ -5,8 +5,8 @@ export const store = {
   get(k, d) { try { const v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; } catch (e) { return d; } },
   set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { } },
 };
-// sound and play options
-export const OPT = Object.assign({ sfx: true, music: true, vol: .7, mute: false, vib: true, names: true }, store.get('lwr-opt-v1', {}));
+// sound and play options; bg = a background from the shared set (js/backdrop.js) in place of the sky, '' = the sky
+export const OPT = Object.assign({ sfx: true, music: true, vol: .7, mute: false, vib: true, names: true, bg: '', bgmove: true }, store.get('lwr-opt-v1', {}));
 export const saveOPT = () => store.set('lwr-opt-v1', OPT);
 export function buzz(ms) {
   if (!OPT.vib) return;
